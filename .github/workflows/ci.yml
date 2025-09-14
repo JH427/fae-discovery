@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+        working-directory: fae-discovery
+
+      - name: Syntax check
+        run: |
+          python -m compileall -q .
+        working-directory: fae-discovery
+
+      - name: Lint (basic)
+        run: |
+          python - <<'PY'
+          import pkgutil, sys
+          print('Discovered packages:')
+          for m in pkgutil.iter_modules(['fae_discovery']):
+              print(' -', m.name)
+          PY
+        working-directory: fae-discovery
+
